@@ -142,6 +142,62 @@ body {
   font-style: italic;
 }
 
+/* --- Entrance animation (menu page only) --- */
+/* When the page loads, the logo, cafe name and tagline fade up one after
+   another, while the taiyaki and ramen cutouts slide in from the sides.
+
+   Each keyframe block only describes the starting look ("from"); the
+   browser animates from there to the element's normal styles above.
+
+   "translate" is used instead of "transform" on purpose: the cutouts
+   already use "transform" for their tilt, and animating "transform"
+   would overwrite that tilt. */
+@keyframes fade-up {
+  from { opacity: 0; translate: 0 14px; }
+}
+@keyframes slide-in-from-left {
+  from { opacity: 0; translate: -60px 0; }
+}
+@keyframes slide-in-from-right {
+  from { opacity: 0; translate: 60px 0; }
+}
+
+/* Same as above but with no movement at all: things only fade in. */
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* "both" keeps an element in its starting look while it waits for its
+   delay, so nothing flashes on screen before its turn. */
+.menu-page .site-header .logo {
+  animation: fade-up 0.7s ease-out both;
+}
+.menu-page .site-header h1 {
+  animation: fade-up 0.7s ease-out 0.15s both;
+}
+.menu-page .site-header .tagline {
+  animation: fade-up 0.7s ease-out 0.3s both;
+}
+/* This curve starts fast and eases to a gentle stop. */
+.menu-page .cutout-taiyaki {
+  animation: slide-in-from-left 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.menu-page .cutout-ramen {
+  animation: slide-in-from-right 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Visitors who turned on "Reduce motion" on their device get the same
+   timing, but everything fades in where it stands instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .menu-page .site-header .logo,
+  .menu-page .site-header h1,
+  .menu-page .site-header .tagline,
+  .menu-page .cutout-taiyaki,
+  .menu-page .cutout-ramen {
+    animation-name: fade-in;
+  }
+}
+
 /* --- Menu categories (collapsible via <details>/<summary>) --- */
 .menu {
   background: var(--card);
