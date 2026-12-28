@@ -1,0 +1,75 @@
+/* Colors that change with the menu. */
+
+/* ---------- The page takes on the color of the section you used last ----------
+   menu.js calls that one "current". The colors themselves are in colors.css. */
+
+:root:has(:is(#matcha, #tea, #ramen, #taiyaki).current)      { --ground: var(--open-1); }
+:root:has(:is(#lemonade, #milk, #toppings, #snacks).current) { --ground: var(--open-2); --sea: var(--sea-2); }
+:root:has(:is(#coffee, #icecream, #bottled).current)         { --ground: var(--open-3); }
+
+/* ---------- Flavors: the picture takes on the color of the item you point at ----------
+   --flavor is its color, --shade the darker side. To add a flavor, copy a line, pick two colors and put its name
+   in data-flavor="..." on a menu row in index.html. */
+
+[data-flavor="strawberry"]       { --flavor: #ff5c97; --shade: #d9407a; }
+[data-flavor="blueberry"]        { --flavor: #7d7fe0; --shade: #5b5cc0; }
+[data-flavor="mango"]            { --flavor: #ffab1f; --shade: #e5850b; }
+[data-flavor="pineapple"]        { --flavor: #ffd83a; --shade: #e5a100; }
+[data-flavor="pumpkin"]          { --flavor: #f47f2c; --shade: #cf5f14; }
+[data-flavor="matcha"]           { --flavor: #9cc43f; --shade: #76992b; }
+[data-flavor="oreo"]             { --flavor: #5b4641; --shade: #43322f; }
+[data-flavor="chocolate"]        { --flavor: #7a4b38; --shade: #5e3728; }
+[data-flavor="white-chocolate"]  { --flavor: #f3ddb0; --shade: #d9bc82; }
+[data-flavor="vanilla"]          { --flavor: #ffe9a8; --shade: #e6c46c; }
+[data-flavor="caramel"]          { --flavor: #d9913f; --shade: #b77026; }
+[data-flavor="hazelnut"]         { --flavor: #b07a4e; --shade: #8c5c36; }
+[data-flavor="lavender"]         { --flavor: #c3aee6; --shade: #9f87cc; }
+[data-flavor="peppermint"]       { --flavor: #ff8fb8; --shade: #e0608f; }
+[data-flavor="milk"]             { --flavor: #5db48e; --shade: #3d9470; }
+[data-flavor="black"]            { --milk: #84532b; --milkshade: #6b3f22; }      /* coffee without milk */
+
+/* Hot tea */
+[data-flavor="green-tea"]        { --flavor: #9db55a; --shade: #7c9440; }
+[data-flavor="jasmine"]          { --flavor: #c8d68e; --shade: #a4b565; }
+[data-flavor="oolong"]           { --flavor: #b9803f; --shade: #95602a; }
+[data-flavor="earl-grey"]        { --flavor: #7b5b4a; --shade: #5d4235; }
+[data-flavor="ginger"]           { --flavor: #e9a93a; --shade: #c88420; }
+[data-flavor="chamomile"]        { --flavor: #f3d773; --shade: #d6b145; }
+[data-flavor="chai"]             { --flavor: #c46f38; --shade: #9e5224; }
+[data-flavor="breakfast"]        { --flavor: #96502f; --shade: #743a20; }
+
+/* Ice cream: some have a swirl */
+[data-flavor="heaven"]           { --flavor: #fff0c6; --shade: #e6c98c; --swirl: #8a5434; }
+[data-flavor="caramel-fudge"]    { --flavor: #e3a857; --shade: #c07f30; --swirl: #5e3728; }
+[data-flavor="coconut"]          { --flavor: #fffaf0; --shade: #e3d8c2; --swirl: #f1e2c4; }
+[data-flavor="strawberry-cream"] { --flavor: #ffc4dc; --shade: #f59bc0; --swirl: #ff5c97; }
+[data-flavor="rocky-road"]       { --flavor: #8a5a46; --shade: #6b3f2e; --swirl: #fff8e9; }
+[data-flavor="coffee-almond"]    { --flavor: #c99a6b; --shade: #a3754a; --swirl: #f9e6c0; }
+[data-flavor="mint-chip"]        { --flavor: #aee3cb; --shade: #79c5a4; --swirl: #5e3728; }
+
+/* Ramen: soup, the lines between the noodles, noodles */
+[data-flavor="not-spicy"]        { --flavor: #ffe08a; --shade: #e5b030; --noodle: #ffeda6; }
+[data-flavor="mild"]             { --flavor: #ffb638; --shade: #e5a100; --noodle: #ffe37a; }
+[data-flavor="medium"]           { --flavor: #ff8f1f; --shade: #df8a08; --noodle: #ffd95e; }
+[data-flavor="spicy"]            { --flavor: #ee4a35; --shade: #dd6a1a; --noodle: #ffc658; }
+[data-flavor="very-spicy"]       { --flavor: #c0233c; --shade: #c43a22; --noodle: #ff9c4f; }
+
+/* Toppings and taiyaki fillings */
+[data-flavor="mozzarella"]       { --flavor: #fff8e9; --shade: #e9c78f; }
+[data-flavor="lime"]             { --flavor: #b9d25c; --shade: #86a437; }
+[data-flavor="red-bean"]         { --flavor: #7a2a35; }
+[data-flavor="custard"]          { --flavor: #fbdd78; }
+[data-flavor="plain"]            { --flavor: #ffe7b8; }
+
+/* Bottles: --cap and --label are for the ones with other colors there */
+[data-flavor="water-blue"]       { --cap: #2f7fd0; --capshade: #1f61a6; --label: #2f7fd0; }
+[data-flavor="sparkling"]        { --flavor: #5db48e; --shade: #3d9470; --cap: #d5dfde; --capshade: #9fb0b2; --label: #ef4a5e; }
+[data-flavor="calpico"]          { --flavor: #fff; --shade: #dcebf5; --cap: #2f7fd0; --capshade: #1f61a6; --label: #2f7fd0; }
+[data-flavor="aloe"]             { --flavor: #cfeaa0; --shade: #a3cb63; --cap: #05633b; --capshade: #034428; }
+[data-flavor="apple"]            { --flavor: #ffc83d; --shade: #e39d12; --cap: #ef4a5e; --capshade: #c92f49; }
+[data-flavor="orange"]           { --flavor: #ff9a1f; --shade: #e57c0b; --cap: #05633b; --capshade: #034428; }
+[data-flavor="dragonfruit"]      { --flavor: #ff4f9a; --shade: #d32f7b; }
+
+/* Cookies: --bits are the pieces in them */
+[data-flavor="macadamia"]        { --bits: #fff3dc; }
+[data-flavor="oatmeal"]          { --flavor: #c98f55; --shade: #a06a35; --bits: #5c2a38; }

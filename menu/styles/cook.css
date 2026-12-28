@@ -1,0 +1,256 @@
+/* Cook your own ramen: a ramen packet, with the steps and a small copy of the machine.
+   The timer itself runs in scripts/cook.js. What is different for Buldak has a block of its own at the end. */
+
+.cook {
+  --teeth: 8px;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  padding-block: 84px 92px;
+  overflow: hidden;
+  background: var(--packet);
+  color: var(--packet-text);
+  /* zigzag cut along the top and bottom edge; the 4px and 8px only hide seams between the tiles */
+  mask:
+    conic-gradient(from 135deg at 50% 4px, #0000, #000 1deg 89deg, #0000 90deg) 0 -4px / calc(var(--teeth) * 2) calc(var(--teeth) + 8px) repeat-x,
+    conic-gradient(from -45deg at 50% calc(100% - 4px), #0000, #000 1deg 89deg, #0000 90deg) 0 calc(100% + 4px) / calc(var(--teeth) * 2) calc(var(--teeth) + 8px) repeat-x,
+    linear-gradient(#000 0 0) 50% / 100% calc(100% - 2 * var(--teeth)) no-repeat;
+}
+.cook::before, .cook::after {          /* pressed seam */
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42px;
+  background: repeating-linear-gradient(90deg, var(--packet-shade) 0 2px, transparent 2px 13px);
+}
+.cook::after { inset: auto 0 0; }
+
+.cook-text { --C: var(--W); }          /* width of this column */
+.cook .big span { font-size: calc(var(--C) * .2); margin-top: .1em; font-stretch: 92.5%; }
+.cook .big { color: var(--packet-letters); }
+.cook .big span:first-child { font-size: calc(var(--C) * .098); color: var(--packet-small); }
+
+/* ---------- Regular or Buldak: a little packet slides under the one you choose ---------- */
+
+.kinds {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: max(30px, calc(var(--C) * .045));
+  padding: 5px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--packet-light);
+  color: var(--letters);
+  font: 900 min(26px, 6.6 * var(--pw))/1 var(--lettering);
+  font-stretch: 84%;
+  text-transform: uppercase;
+}
+.kinds::before {
+  --cut: 6px;                          /* its zigzag edges */
+  content: "";
+  position: absolute;
+  inset: 5px 50% 5px 5px;
+  background: var(--letters);
+  clip-path: polygon(
+    0 0, var(--cut) 10%, 0 20%, var(--cut) 30%, 0 40%, var(--cut) 50%, 0 60%, var(--cut) 70%, 0 80%, var(--cut) 90%, 0 100%,
+    100% 100%, calc(100% - var(--cut)) 90%, 100% 80%, calc(100% - var(--cut)) 70%, 100% 60%, calc(100% - var(--cut)) 50%,
+    100% 40%, calc(100% - var(--cut)) 30%, 100% 20%, calc(100% - var(--cut)) 10%, 100% 0);
+  transition: translate .45s var(--glide);
+}
+.kinds label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: max(46px, 1.8em);
+  padding-inline: .75em;
+  scroll-margin-top: 28px;             /* where links to #regular and #buldak arrive */
+}
+.kinds span { transition: color .45s; }
+.kinds :checked + span { color: var(--packet-light); }
+.kinds input {                         /* covers its whole half, so all of it can be tapped */
+  appearance: none;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+/* ---------- The steps ---------- */
+
+/* Both lists lie in the same place, and only one can be seen: it comes in once the other is gone */
+.guides { display: grid; margin-top: 24px; }
+.steps { grid-area: 1 / 1; padding: 0; list-style: none; counter-reset: step; transition: opacity .25s .2s, visibility 0s .2s; }
+.steps li { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; padding: 12px 0; counter-increment: step; }
+.steps li::before { content: counter(step) "."; font-weight: 700; color: var(--packet-small); }
+.steps b { font: 900 min(34px, 9.4 * var(--pw))/1 var(--lettering); font-stretch: 84%; text-transform: uppercase; }
+.steps span { grid-column: 2; margin-top: 6px; font-size: 18px; text-wrap: balance; }
+
+/* ---------- The machine ---------- */
+
+.machine { width: 100%; max-width: clamp(280px, 62vh, 640px); justify-self: center; }     /* never taller than the screen */
+.drawing { position: relative; }
+.drawing svg { fill: var(--packet-sticks); display: block; width: 100%; overflow: visible; }
+.status { margin-top: 14px; font-size: 1.25em; line-height: 1.3; text-align: center; font-weight: 700; }
+.machine .kinds { display: grid; width: fit-content; margin: 28px auto 0; }
+
+.one {
+  position: absolute;
+  left: 32.3%;           /* center of the dial, below the time */
+  top: 29.1%;
+  width: 15%;
+  aspect-ratio: 1;
+  padding: 0;
+  translate: -50% -50%;
+  border: 4px solid var(--ring);
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font: 900 clamp(26px, 3.2 * var(--pw), 46px)/1 var(--lettering);
+  cursor: pointer;
+  transition: background-color .15s, color .15s, scale .15s;
+}
+[data-state="cooking"] .one { background: var(--ring); color: var(--ink); }
+.one:active { scale: .94; }
+.one:focus-visible { outline-color: #fff; }
+@media (hover: hover) {
+  .one:hover { background: var(--ring); color: var(--ink); }
+}
+
+/* Timer: seven strokes per digit; the unused ones stay faint */
+.led { fill: var(--led); }
+.digit path { transition: opacity .05s; }
+.digit[data-number="0"] .g,
+.digit[data-number="1"] :is(.a, .d, .e, .f, .g),
+.digit[data-number="2"] :is(.c, .f),
+.digit[data-number="3"] :is(.e, .f),
+.digit[data-number="4"] :is(.a, .d, .e),
+.digit[data-number="5"] :is(.b, .e),
+.digit[data-number="6"] .b,
+.digit[data-number="7"] :is(.d, .e, .f, .g),
+.digit[data-number="9"] .e { opacity: .13; }
+
+/* ---------- Wide screens ---------- */
+
+@media (min-width: 760px) {
+  .cook { --teeth: 12px; grid-template-columns: calc(var(--W) * .5) 1fr; gap: 7%; align-items: center; padding-block: clamp(84px, 13vh, 120px) clamp(92px, 14vh, 128px); }
+  .cook-text { --C: calc(var(--W) * .5); }
+  .kinds { font-size: clamp(25px, 1.9 * var(--pw), 36px); }
+  .kinds label { scroll-margin-top: calc(var(--C) * .48); }      /* links arrive with the steps and the machine in view */
+  .steps b { font-size: clamp(32px, 3 * var(--pw), 56px); }
+  .machine .kinds { display: none; }      /* the first one is right beside the machine */
+}
+
+@media (min-width: 1100px) {
+  /* Each step on one line */
+  .steps li { grid-template-columns: 32px auto 1fr; }
+  .steps span { grid-column: 3; margin: 0 0 0 16px; font-size: clamp(17px, 1.25 * var(--pw), 24px); }
+}
+
+/* ---------- Ramen animation ----------
+   scripts/cook.js puts data-state on .machine: "ready", then "cooking" while the timer runs, then "done".
+   It also sets the length of the countdown (DEMO), used here as var(--demo).
+
+   "Before and after" says what is in the bowl in each state. The numbered stages only animate the change,
+   so you can delete or simplify any stage without touching the others. In the stages, 0% is the moment
+   1 is pressed and 100% is 0:00. */
+
+/* Before and after */
+.water, .splash, .steam, .lift, .sachet, .sauce { opacity: 0; }                   /* only seen while their stage runs */
+[data-state="ready"] :is(.soup, .cooked) { opacity: 0; }                          /* before: dry noodles and powder */
+.machine:not([data-state="ready"]) :is(.block, .powder) { opacity: 0; }           /* after: soup and soft noodles */
+.machine:not([data-state="ready"]) .arrow { display: none; }                      /* the arrow is gone once 1 is pressed */
+
+/* Before 1 is pressed: the arrow nudges toward it */
+.arrow { animation: nudge .9s ease-in-out infinite alternate paused; }
+.in-view .arrow { animation-play-state: running; }          /* only while you can see it */
+@keyframes nudge { from { transform: translateX(8px); } to { transform: translateX(-4px); } }
+
+/* Stage 1: water pours from the spout (0% to 40%) */
+[data-state="cooking"] .water { transform-origin: 316px 330px; animation: pour var(--demo) linear; }
+[data-state="cooking"] .splash { animation: splash var(--demo) linear; }
+[data-state="cooking"] .splash path { transform-origin: 316px 432px; animation: jump .16s ease-in-out infinite alternate; }
+@keyframes pour {
+  0% { opacity: 1; transform: translateY(0) scaleY(0); }
+  4%, 36% { opacity: 1; transform: translateY(0) scaleY(1); }
+  40% { opacity: 1; transform: translateY(102px) scaleY(0); }
+  to { opacity: 0; transform: translateY(102px) scaleY(0); }
+}
+@keyframes splash { 0%, 4% { opacity: 0; } 5%, 37% { opacity: 1; } 40%, to { opacity: 0; } }
+@keyframes jump { from { transform: scaleY(.7); } to { transform: scaleY(1.1); } }
+
+/* Stage 2: the powder dissolves (6% to 30%) */
+[data-state="cooking"] .powder { transform-origin: 316px 430px; animation: dissolve var(--demo) ease-in; }
+@keyframes dissolve { 0%, 6% { opacity: 1; transform: none; } 30%, to { opacity: 0; transform: translateY(16px) scaleX(1.2); } }
+
+/* Stage 3: the soup rises and turns orange (8% to 40%) */
+[data-state="cooking"] .soup { transform-origin: 316px 507px; animation: rise var(--demo) ease-out; }
+[data-state="cooking"] .soup path { animation: mix var(--demo) linear; }
+@keyframes rise { 0%, 8% { transform: translateY(46px) scaleX(.8); } 40%, to { transform: none; } }
+@keyframes mix { 0%, 14% { fill: #d9f1f5; } 25% { fill: #ffdf9c; } 40%, to { fill: #ffa21f; } }
+
+/* Stage 4: the noodle brick sinks and loosens (40% to 64%) */
+[data-state="cooking"] .block { animation: sink var(--demo) ease-in-out; }
+[data-state="cooking"] .cooked { animation: loosen var(--demo) ease-in-out, simmer .4s ease-in-out infinite alternate; }
+@keyframes sink { 0%, 40% { opacity: 1; transform: none; } 56% { opacity: 1; transform: translateY(36px); } 64%, to { opacity: 0; transform: translateY(44px); } }
+@keyframes loosen { 0%, 48% { opacity: 0; transform: translateY(16px); } 64%, to { opacity: 1; transform: none; } }
+@keyframes simmer { from { translate: 0 -2px; } to { translate: 0 2px; } }
+
+/* Stage 5: steam */
+[data-state="cooking"] .steam { opacity: 1; }
+[data-state="cooking"] .steam path { animation: steam 1.8s calc(var(--demo) * .12) ease-in-out infinite backwards; }
+@keyframes steam { from { opacity: 0; } 50% { opacity: .9; } to { opacity: 0; transform: translateY(-26px); } }
+
+/* Stage 6: at 0:00 the time blinks and the chopsticks lift the noodles */
+.lift { transform: translateY(230px); }
+:is([data-state="done"], [data-state="stirred"]) .lift { transform: none; opacity: 1; transition: transform .8s cubic-bezier(.2, .9, .3, 1), opacity .15s; }
+:is([data-state="done"], [data-state="handed-over"]) .led { animation: blink .5s steps(2, jump-none) 3; }
+@keyframes blink { from { opacity: 1; } to { opacity: .2; } }
+
+/* ---------- Buldak ----------
+   No powder: the sauce waits in its packet next to the bowl, and the water stays clear. At 0:00 the story goes on in
+   four scenes: "handed-over", "drained", "sauced" and "stirred". scripts/cook.js plays them (ENDINGS) and sets --scene
+   to the length of the current one. */
+
+/* What the choice changes at once: the little packet, the steps and what is in the bowl. scripts/cook.js sets data-kind. */
+[data-kind="buldak"] .kinds::before { translate: 100% 0; }
+
+.for-buldak, [data-kind="buldak"] .for-regular { opacity: 0; visibility: hidden; transition-delay: 0s, .2s; }
+[data-kind="buldak"] .for-buldak { opacity: 1; visibility: visible; transition-delay: .2s; }
+
+.powder, .sachet { transition: opacity .3s; }
+[data-kind="buldak"] .powder { opacity: 0; animation: none; }
+[data-kind="buldak"] .soup path { fill: #d9f1f5; animation: none; }
+[data-kind="buldak"] .machine:not([data-state="stirred"]) .sachet { opacity: 1; }      /* until it is used up */
+
+/* You hand over the bowl, once you have read 0:00 ... */
+.dish { transition: translate .8s var(--glide), opacity .3s; }
+[data-state="handed-over"] .dish { translate: 480px 0; opacity: 0; transition-delay: .6s, 1.1s; }
+
+/* ... and it comes back without the water */
+[data-state="drained"] .dish { transition-delay: .5s; }
+:is([data-state="drained"], [data-state="sauced"], [data-state="stirred"]) .soup { opacity: 0; }
+
+/* The packet tips over, the sauce runs out, and the noodles turn red */
+.sachet { rotate: 10deg; }
+.sauce { transform-origin: 358px 414px; }
+.cooked path { transition: stroke 1.2s; }
+[data-state="sauced"] .sachet { animation: tip var(--scene) var(--glide); }
+[data-state="sauced"] .sauce { animation: run var(--scene) linear; }
+[data-state="sauced"] .cooked path { transition-delay: 1.1s; }
+:is([data-state="sauced"], [data-state="stirred"]) { --noodle: #ff9c4f; --shade: #c43a22; }
+@keyframes tip {
+  30% { translate: -149px -262px; rotate: -128deg; }
+  78% { translate: -149px -262px; rotate: -128deg; opacity: 1; }
+  to { translate: -60px -300px; rotate: -100deg; opacity: 0; }
+}
+@keyframes run {
+  0%, 30% { opacity: 1; transform: scaleY(0); }
+  40%, 70% { opacity: 1; transform: none; }
+  80%, to { opacity: 1; transform: translateY(80px) scaleY(0); }
+}
+
+/* "stirred" is the end: the chopsticks lift the noodles, as in stage 6 */

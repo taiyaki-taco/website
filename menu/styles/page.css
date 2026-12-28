@@ -1,0 +1,244 @@
+/* Kafe Toribashi, test front page: what the whole page shares.
+   Margins and motion to play with are in :root. The colors are in colors.css. */
+
+:root {
+  --pace: .6s;             /* how long things take to move, in seconds: larger is calmer */
+  --swap: .2s;             /* how long the chopsticks take to let go of one thing before they pick up the next */
+  --glide: cubic-bezier(.45, 0, .15, 1);                    /* how things move: a soft start and a soft landing */
+  --recolor: .55s cubic-bezier(.35, .15, .65, .85);         /* how colors change */
+
+  --ground: var(--closed);      /* the page's color right now */
+  --bar: 56px;                  /* height of the top bar */
+  --edge: clamp(16px, 4.2vw, 44px);
+  --left: env(safe-area-inset-left, 0px);      /* what a camera or Safari's buttons take up beside the page: */
+  --right: env(safe-area-inset-right, 0px);    /* a phone turned sideways, or a folded iPhone Duo */
+
+  --text: "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;      /* already on the device, so nothing to load */
+  --lettering: "Toribashi Block";
+  --taper: polygon(0 0, 100% 37%, 100% 63%, 0 100%);        /* every line gets thinner to the right, like a chopstick */
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  font: 500 clamp(17px, .95vw, 20px)/1.45 var(--text);
+  scroll-padding-top: var(--bar);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;      /* phones flash a dark box over whatever you tap; the page itself answers */
+}
+
+/* The page glides to the part you tapped in the top bar (page.js). It must not do that all the time: after a refresh, Chrome
+   would glide back to your place too, from the very top. */
+@media (prefers-reduced-motion: no-preference) { .jumping { scroll-behavior: smooth; } }
+
+a { color: inherit; }
+svg { fill: var(--letters); }
+.defs { position: absolute; }
+
+/* Things people tap: two quick taps don't zoom the page (pinching still does) */
+.bar, summary, .panel, .one { touch-action: manipulation; }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+
+/* Read aloud, but not shown */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: var(--edge); top: 8px; z-index: 5; background: #fff; padding: 8px 12px; }
+
+/* ---------- Page ---------- */
+
+/* --pw is 1% of the page's own width. Many sizes go by it, so that everything grows and shrinks with the page.
+   --sh is 1% of the screen's height while Safari shows its buttons. */
+.page {
+  --pw: calc((100vw - var(--left) - var(--right)) / 100);      /* these two are for older iPhones (iOS 15) */
+  --sh: 1vh;
+  container-type: inline-size;
+  position: relative;
+  padding: var(--bar) var(--right) 0 var(--left);
+}
+@supports (width: 1cqw) { .page { --pw: 1cqw; } }
+@supports (height: 1svh) { .page { --sh: 1svh; } }
+
+/* --W is the width of the content, up to 2000px on very large screens */
+.bar, .table, .cook, .visit, footer {
+  --W: calc(min(100 * var(--pw), 2000px) - 2 * var(--edge));
+  padding-inline: calc((100 * var(--pw) - var(--W)) / 2);
+}
+
+/* The bar, the ramen packet and the footer run on under the camera; their content stays clear of it */
+.bar, .cook, footer {
+  margin-inline: calc(-1 * var(--left)) calc(-1 * var(--right));
+  padding-inline: calc((100 * var(--pw) - var(--W)) / 2 + var(--left)) calc((100 * var(--pw) - var(--W)) / 2 + var(--right));
+}
+
+/* ---------- Page color ----------
+   It changes when a section of the menu opens or closes (flavors.css). Everything drawn in it takes on the new color at
+   once, but the color from before (--old) lies on top of that and fades away. This way only "opacity" changes. The graphics
+   chip does that by itself, so the color stays soft while the phone is busy with something else. menu.js adds "recolor" at
+   the tap and "fade" when everything starts to move. */
+
+body { position: relative; isolation: isolate; }
+body::before { content: ""; position: absolute; z-index: -2; inset: 0; background: var(--ground); }
+
+.recolor :where(body, .bar, .cat, .menu-end, .cat[open] summary, .along .paper)::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--old);
+  will-change: opacity;
+}
+.fade :where(body, .bar, .cat, .menu-end, .cat[open] summary, .along .paper)::after { opacity: 0; transition: opacity var(--recolor); }
+
+/* The page behind all that. You see it beyond the ends of the page and, on older iPhones, behind the clock, and Safari on a
+   Mac colors its toolbar with it. (That is why the body has no background of its own: Safari would take that one.) */
+html.recolor { background: var(--old); }
+html.fade { background: var(--ground); transition: background-color var(--recolor); }
+
+/* ---------- Top bar ---------- */
+
+.rail { position: absolute; inset: 0 var(--right) 0 var(--left); z-index: 4; pointer-events: none; }
+.bar {
+  position: sticky;                 /* follows you down the page */
+  top: 0;
+  pointer-events: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--bar);
+  background: var(--ground);
+  font-size: clamp(14px, 4.15 * var(--pw), 1rem);
+  white-space: nowrap;
+}
+.bar a { padding: 12px 0; text-decoration: none; }
+.bar nav { display: flex; gap: clamp(10px, 4.2 * var(--pw), 32px); }
+.name { font-weight: 700; }
+
+/* ---------- Large headings: every line of one says how large it is ---------- */
+
+.big { font: 900 1em/1 var(--lettering); text-transform: uppercase; white-space: nowrap; color: var(--letters); }
+.big span { display: block; margin-left: -.035em; }
+
+/* ---------- Links ---------- */
+
+.link { display: inline-block; margin-right: 20px; font-weight: 700; line-height: 2; text-decoration: none; white-space: nowrap; }
+
+/* The line under a link: close to its own words, also when links stand below each other. In the top bar, only the section
+   you are in has one (scripts/page.js marks it with "here"). */
+.link, .bar nav a { position: relative; }
+.link::after, .bar nav a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 3px;
+  height: 3px;
+  background: currentColor;
+  clip-path: var(--taper);
+  transform-origin: left;
+  transition: transform .4s var(--glide);
+}
+.bar nav a::after { bottom: 8px; transform: scaleX(0); }
+.bar nav .here::after { transform: none; }
+
+/* ---------- Wordmark ----------
+   --H is the height of one letter. Every word has the same letter width (font-stretch), and the lines are set to the
+   right so that both chopsticks can stand in for the last I of Tori and Bashi. */
+
+.table {
+  --H: calc(var(--W) * .257);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.hero { grid-area: 1 / 1; }
+
+.wordmark {
+  display: grid;
+  gap: calc(var(--H) * .115);
+  margin-left: -.04em;
+  font: 900 var(--H)/1 var(--lettering);
+  font-stretch: 89.5%;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--letters);
+}
+.row { display: contents; }
+.w-tor  { justify-self: end; margin-right: .417em; }
+.w-bash { justify-self: end; margin-right: .764em; }
+
+.intro {
+  max-width: 19em;
+  margin: calc(var(--H) * 1.82) 0 48px;
+  font-size: 18px;
+  text-wrap: pretty;
+}
+
+/* ---------- Footer ---------- */
+
+footer { margin-top: 96px; padding-bottom: 40px; font-size: 16px; }
+footer p + p { margin-top: 4px; opacity: .8; }
+
+/* Two chopsticks, laid down: they come in from the left edge and end where the sentence below them ends */
+.laid { position: relative; width: 16.6em; height: 32px; margin-bottom: 22px; }
+.laid i {
+  position: absolute;
+  inset: 0 0 auto -100px;                /* the thick ends start off the page */
+  height: 13px;
+  background: var(--letters);
+  /* a long taper with a round tip */
+  clip-path: polygon(0 0, calc(100% - 2.5px) 31%, calc(100% - .8px) 36%, 100% 45%, 100% 55%, calc(100% - .8px) 64%, calc(100% - 2.5px) 69%, 0 100%);
+  transition: transform .8s var(--glide);
+}
+.laid i + i { top: 18px; right: 14px; }
+
+/* They slide in once you reach them (scripts/page.js adds "in-view"). Without the script they just lie there. */
+@media (scripting: enabled) {
+  .laid:not(.in-view) i { transform: translateX(-100%); }
+}
+
+/* ---------- Wide screens ---------- */
+
+@media (min-width: 760px) {
+  :root { --bar: 68px; }
+
+  .table { --H: calc(var(--W) * .1465); }
+  .wordmark { font-stretch: 102.2%; }
+  .row { display: block; }
+  .row:last-child { justify-self: end; }
+  .w-tor { margin-right: 0; }
+  .w-bash { margin-right: .762em; }
+
+  /* The introduction stands in the space to the left of "Bashi" */
+  .hero { display: grid; }
+  .hero h1, .intro { grid-area: 1 / 1; }
+  .intro { align-self: end; max-width: min(19em, var(--W) * .335); margin: 0; font-size: clamp(15px, 1.55 * var(--pw), 26px); }
+
+  footer { margin-top: 40px; }
+}
+
+/* Only for a mouse or trackpad: phones keep :hover on whatever was tapped last */
+@media (hover: hover) {
+  .bar nav a:hover::after { transform: none; }
+  .link:hover::after { transform: rotate(-1.2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  *::details-content { transition: none !important; }      /* a rule of its own: browsers that don't know it skip only this one */
+}
+
+/* ---------- What sticks, in Safari ----------
+   When something sticks to the edge of the window, Safari lays strips behind its toolbar (Mac), or behind the clock and its
+   own buttons (iPhone, iPad). They take over the color of what sticks, but later than the page changes, and they can get
+   stuck in the color of a section you left long ago. So, wherever something sticks (here, in menu.css and in visit.css),
+   - what sticks is hidden, and only its parts are shown. Safari skips what is hidden, so there are no strips. (Each part
+     needs a "position" of its own, or Safari takes it for the box around it.)
+   - what sticks moves in a layer of its own ("transform"). Otherwise Safari cuts it off at the clock and at its buttons.
+   The bar's background goes on up behind the toolbar or the clock. Other browsers don't need all this, but it doesn't
+   bother them, and this way they can test it. */
+
+.rail { transform: translateZ(0); }
+.bar { visibility: hidden; z-index: 0; }
+.bar > * { visibility: visible; position: relative; }
+.bar::before { content: ""; background: var(--ground); }
+.bar::before, .bar::after { visibility: visible; position: absolute; z-index: -1; inset: -120px 0 0; }

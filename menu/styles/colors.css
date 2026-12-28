@@ -1,0 +1,42 @@
+/* The colors of the whole page. For a new look, change them here: the page and the drawings follow.
+   What people eat and drink keeps its natural colors (flavors.css and source/shapes.js). */
+
+:root {
+  --ink: #13231f;                      /* text and fine lines */
+  --letters: #c60a92;                  /* big lettering, chopsticks, the cafe's cups and bowls */
+  --letters-shade: #940069;            /* the darker side of the cups */
+  --white-shade: #c4ebdb;              /* the darker side of white things */
+
+  /* The page while the menu is closed, and the three colors it takes on when a section opens (see flavors.css) */
+  --closed: #d6f7e9;
+  --open-1: #a6eed5;
+  --open-2: #ffcdee;
+  --open-3: #fff07a;
+  --highlight: #ffffffb3;              /* behind the item you point at in the menu: white, 70% of it */
+
+  /* The ramen packet. It is a little darker than --open-1, so its edge still shows on a page in that color. */
+  --packet: #84e9cc;
+  --packet-shade: #4fcbaa;             /* the pressed seam at both ends */
+  --packet-light: #e3fbf2;             /* the switch for Regular and Buldak */
+  --packet-letters: var(--letters);
+  --packet-small: var(--letters);      /* the first line of the title, and the numbers of the steps */
+  --packet-text: var(--ink);
+  --packet-sticks: var(--letters);     /* the chopsticks that lift the noodles: they have to show on the packet */
+
+  /* The machine */
+  --machine-shade: #dbf2e9;            /* the darker side of its white body */
+  --machine-back: #ffc2ea;
+  --machine-back-shade: #d89bc4;
+  --led: #ff92d8;                      /* the timer */
+  --ring: #ffd83a;                     /* around the 1 */
+  --mark: #ff5cc4;                     /* the arrow to the 1, and the pin on the map: it has to show on the cafe's roof */
+  --mark-shade: #d63aa0;
+
+  /* The map: the sea, and the wharf from light to dark */
+  --sea: #84e9cc;
+  --sea-2: #ffe0f4;                    /* while the page is in --open-2 */
+  --wharf-1: #ffe9f8;
+  --wharf-2: #ffd0ee;
+  --wharf-3: #ffb0e2;
+  --wharf-4: #ee7cc8;
+}

@@ -1,0 +1,315 @@
+/* The menu: sections that open and close, the chopsticks that hold the food, and the lists.
+   How things get from one place to another is in scripts/menu.js. The colors of the items are in flavors.css. */
+
+/* ---------- The large chopsticks ----------
+   They are the last I of Tori and of Bashi. On wide screens they stay in view and hold whatever you point at. */
+
+.serve {
+  grid-area: 1 / 1 / 3 / 2;
+  justify-self: end;
+  align-self: start;
+  z-index: 1;
+  display: grid;
+  width: calc(var(--H) * 2.5125);
+  margin-top: calc(var(--H) * 1.115);
+  pointer-events: none;
+}
+/* "relative" keeps the three in this order the whole time: back stick, food, front stick */
+.serve svg { position: relative; grid-area: 1 / 1; display: block; width: 100%; overflow: visible; }
+
+/* The sticks swing from their upper ends, the food moves from the point where it is held */
+.serve .back  { transform-origin: 95.52% 0; }
+.serve .front { transform-origin: 76.82% 24.42%; }
+.serve .food  { transform-origin: 67.66% 59.47%; }
+.serve .back, .serve .front { transition: transform .4s var(--glide); }
+
+/* When the page opens, they close around the taiyaki. (Any wider, and the back stick would leave a phone's screen.) */
+.serve .back  { animation: close-back .8s .15s var(--glide) backwards; }
+.serve .front { animation: close-front .8s .15s var(--glide) backwards; }
+@keyframes close-back  { from { transform: rotate(-2.2deg); } }
+@keyframes close-front { from { transform: rotate(5deg); } }
+
+/* ---------- Letting go and picking up ----------
+   menu.js adds "open" to a pair of chopsticks, swaps the drawing, and takes "open" away again. */
+
+.food { scale: var(--size, 1); transition: transform .4s var(--glide), scale .4s var(--glide), opacity .3s ease; }
+
+/* Another cup size: the drawing grows or shrinks from where it is held */
+[data-size="small"]  { --size: .8; }
+[data-size="medium"] { --size: .9; }
+
+.serve.open .back  { transform: rotate(-1.8deg); transition-duration: var(--swap); }
+.serve.open .front { transform: rotate(3deg); transition-duration: var(--swap); }
+.open .food { transform: translateY(4%); opacity: 0; transition-duration: var(--swap); }
+
+/* ---------- Sections ----------
+   Each one is a sheet in the page's color, and later sheets lie over earlier ones. When one opens, the sheets below it
+   slide down and uncover its list. .menu-end is the empty sheet after the last one. */
+
+/* --list is how wide the lists are. menu.js keeps the title you tap in its place, so "overflow-anchor" is off. */
+.menu { --list: var(--W); grid-area: 2 / 1; width: var(--list); overflow-anchor: none; }
+
+.cat, .menu-end { position: relative; isolation: isolate; background: var(--ground); }
+.menu-end { height: 88px; }
+.cat::before {                       /* the line between two sections */
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--letters);
+  clip-path: var(--taper);
+}
+
+summary {
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+  list-style: none;
+  -webkit-user-select: none;
+  user-select: none;                 /* quick taps don't select the word */
+}
+summary::-webkit-details-marker { display: none; }
+.cat[open] summary { background: var(--ground); }      /* its list can pass under it */
+
+/* When a section closes, its sheet and its list stay as they were until the sheets below have slid over them.
+   menu.js sets --was, how tall the title was, and --more, how much taller the sheet was. */
+.closing { margin-bottom: calc(-1 * var(--more)); padding-bottom: var(--more); }
+.closing::details-content { position: absolute; inset: 0 0 auto; padding-top: var(--was); content-visibility: visible; clip-path: inset(var(--was) -20px 0); }
+.closing .panel { opacity: 0; pointer-events: none; }
+
+/* ---------- Titles ---------- */
+
+.track { display: block; padding-bottom: 18px; }      /* everything in a title */
+.holder { display: contents; }       /* the box around a name. It only matters while the title stays in sight, see "Coming along" */
+
+.cat h3 {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 -.07em -.03em;           /* long names wrap: the extra line height is only for the gap between lines */
+  padding: calc(20px - .07em) calc(20 * var(--pw)) 0 0;      /* clear of the chopsticks */
+  font: 900 clamp(35px, 11 * var(--pw), 42px)/1.14 var(--lettering);
+  font-stretch: 72%;
+  text-transform: uppercase;
+  color: var(--letters);
+}
+
+/* Phones: a few words appear under the name of the open section. "flow-root", because beside something that floats, Safari
+   doesn't balance the lines. */
+.hint { position: relative; z-index: 1; display: flow-root; width: calc(100% - 150 * var(--u) - 16px); height: 0; margin: 12px 0 -12px; text-wrap: balance; visibility: hidden; opacity: 0; }
+.cat[open] .hint { visibility: visible; opacity: 1; }
+
+/* ---------- The chopsticks at each title ----------
+   Closed, they are a small V. On phones, when the section opens, the same two stretch, reach down and hold its picture.
+   Lengths are in units of the drawing, which is 150 wide: --u is one unit, --tall the height of an open title (menu.js
+   makes it larger where the name and the words need more room than the picture). */
+
+.cat {
+  --u: .75px;
+  --tall: 213;
+  --title: calc(var(--tall) * var(--u));
+}
+@media (max-width: 400px) { .cat { --u: .17vw; } }        /* narrow phones: clear of the long names */
+
+.pair {
+  /* How far down they reach: everything they hold ends right above the list. --low is where the drawing ends (menu.js
+     measures it), --size is for the smaller cups, 94 is where a drawing is held. */
+  --down: calc(var(--tall) - 13 - 94 - (var(--low, 205) - 94) * var(--size, 1));
+  position: relative;
+  z-index: 0;
+  float: right;
+  width: calc(150 * var(--u));
+  height: var(--title);
+  margin-left: calc(-150 * var(--u));          /* takes no room from the words */
+  pointer-events: none;
+}
+
+/* Each stick says where its tip is (--x, --y), how it leans (--turn), and how thick and how long it is */
+.pair i {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: calc(10 * var(--u));
+  height: calc(112 * var(--u));
+  margin-left: calc(-5 * var(--u));
+  background: var(--letters);
+  /* a long taper with a round tip */
+  clip-path: polygon(0 2px, 100% 0, 70% calc(100% - 1.6px), 60% calc(100% - .3px), 40% calc(100% - .3px), 30% calc(100% - 1.6px));
+  transform-origin: 50% 100%;
+  transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(var(--thick), var(--long));
+  transition: transform var(--pace) var(--glide);
+}
+.pair .front { width: calc(13 * var(--u)); height: calc(110 * var(--u)); margin-left: calc(-6.5 * var(--u)); }
+
+/* Closed: a V */
+.pair i      { --x: calc(130 * var(--u)); --y: 56px; }
+.pair .back  { --turn: 27deg;  --thick: .8;   --long: .32; }
+.pair .front { --turn: -27deg; --thick: .613; --long: .327; }
+.pair .food {
+  position: relative;      /* always between the two sticks */
+  display: block;
+  width: 100%;
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(12%) scale(.7);
+  transform-origin: 62.5% 44.1%;
+  transition-duration: .2s;
+}
+
+/* Open: they hold the picture. They always come down from the line above the title. */
+@media (max-width: 759px) {
+  .cat[open] summary { min-height: var(--title); }
+  .cat[open] .pair i { --thick: 1; --long: calc(1 + var(--down) / 110); }
+  .cat[open] .back  { --x: calc(100 * var(--u)); --y: calc((109.5 + var(--down)) * var(--u)); --turn: 11.4deg; }
+  .cat[open] .front { --x: calc(91 * var(--u));  --y: calc((108.5 + var(--down)) * var(--u)); --turn: 8.4deg; }
+  .cat[open] .food  { transform: translateY(calc(var(--down) * var(--u))); opacity: 1; transition-duration: .45s; transition-delay: .12s; }
+  .recolor .current .food { will-change: transform, opacity; }      /* painted right at the tap, so that it doesn't hold up the rest later */
+
+  /* Letting go of one thing before they pick up the next */
+  .cat[open] .open i { transition-duration: var(--swap); }
+  .cat[open] .open .back  { --x: calc(105 * var(--u)); --y: calc((108 + var(--down)) * var(--u)); --turn: 9deg; }
+  .cat[open] .open .front { --x: calc(84 * var(--u));  --y: calc((107 + var(--down)) * var(--u)); --turn: 12deg; }
+  .cat[open] .open .food  { transform: translateY(calc((var(--down) + 12) * var(--u))); opacity: 0; transition-duration: var(--swap); transition-delay: 0s; }
+}
+
+/* ---------- Coming along ----------
+   Phones: once you pick something, the title stays in sight under the top bar, for as long as what you picked is on the
+   screen. The name stops right away. The picture goes on up with the list until the chopsticks have slid behind the top
+   bar and only the food is left to see. The browser does all of this by itself ("sticky"): nothing is calculated while
+   you scroll, so nothing can tremble or come late, on slow phones either. */
+
+.menu { --band: 100px; }             /* how much of the title stays in sight */
+.along .track {
+  position: absolute;                /* the way it can come along: from its own place down to what you picked */
+  inset: 0 0 auto;
+  height: var(--way);                /* menu.js sets --way, --over and --rest */
+  padding-bottom: var(--rest);       /* the name stops this much earlier: it leaves together with the picture */
+}
+.along .holder {
+  display: flow-root;                /* counts the margins of the name, so it leaves at the same moment as the picture */
+  position: sticky;
+  z-index: 2;
+  top: calc(var(--bar) - var(--over));      /* --over: of a name on two lines, only the last one stays */
+}
+.along .pair { position: sticky; top: calc(var(--bar) + var(--band) - var(--title)); margin-bottom: calc(-1 * var(--rest)); }
+
+/* Two sheets of paper cover what goes up under the title: one lies behind the picture, one behind the name (menu.js puts
+   them there). Their lower edges are soft, so the rows fade out right below the picture, and the few words right below the
+   name. They change color like the page (page.css). When the title stays behind, they fade away in the color from before. */
+.paper {
+  --soft-edge: linear-gradient(#000 calc(100% - 13px), transparent);
+  position: absolute;
+  z-index: -1;
+  background: var(--old);
+  -webkit-mask-image: var(--soft-edge);
+  mask-image: var(--soft-edge);
+  opacity: 0;
+  transition: opacity var(--swap);
+}
+.pair .paper { inset: 0 -10px -2px auto; width: calc(var(--W) + 20px); }      /* as wide as the highlight behind an item */
+h3 .paper { inset: 0 auto -9px 0; width: calc(100% - 150 * var(--u) - 16px); }      /* as wide as the words, so it leaves the picture alone */
+.along .paper { background: var(--ground); opacity: 1; transition: opacity var(--pace) var(--glide); }
+.along h3 .paper { transition: none; }
+
+/* ---------- Lists ---------- */
+
+.panel { padding: 0 0 36px; }
+.panel p { margin-bottom: 14px; }
+.panel p b { font-weight: 700; }
+.panel p [data-flavor] { display: inline-block; line-height: 2; white-space: nowrap; }      /* easy to tap */
+
+/* Every item has the same room */
+.sizes tbody :is(th, td), .prices li { padding-block: 9px; }
+
+/* Prices by cup size */
+.sizes, .prices { width: 100%; padding: 0; font-variant-numeric: tabular-nums; }
+.sizes { border-collapse: collapse; font-size: clamp(15px, 4.5 * var(--pw), 1rem); }
+.sizes th { font-weight: 500; text-align: left; }
+.sizes th[scope="row"] { width: 100%; padding-inline: 0 12px; }
+.sizes td, .sizes th[scope="col"] { padding-left: min(9px, 2.2 * var(--pw)); font-size: .94em; text-align: right; }
+.sizes th[scope="col"] { padding-bottom: 6px; font-size: 13px; line-height: 1.25; vertical-align: bottom; }
+.sizes th[scope="col"] small { display: block; font-size: 13px; }
+.sizes .none { opacity: .45; }
+
+/* One price for each item */
+.prices { list-style: none; }
+.prices li { display: flex; justify-content: space-between; gap: 16px; }
+.prices b { font-weight: inherit; }
+
+.sizes small, .prices small { font-size: 14px; opacity: .78; }
+
+/* ---------- The item you point at ----------
+   A highlight fades in behind it (its color is --highlight in colors.css). Some items share a picture, so the picture alone
+   can't say which one it is. */
+
+.panel { isolation: isolate; }       /* the highlight lies behind the words of the list, but on top of the page's color */
+.sizes tbody th, .prices li, .panel p [data-flavor] { position: relative; }
+.sizes tbody th::after, .prices li::after, .panel p [data-flavor]::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px -10px;
+  border-radius: 10px;
+  background: var(--highlight);
+  opacity: 0;
+  transition: opacity .3s;
+}
+/* In a table, it hangs on the first cell and is as wide as the whole row. It can't hang on the row itself: Safari before
+   version 27 ignores "position" there, and would draw it over the whole section. */
+.sizes tbody th::after { right: auto; width: calc(var(--list) + 20px); }
+.panel p [data-flavor]::after { inset: 2px -3px; border-radius: 7px; }
+
+/* With a mouse, it goes when the mouse goes. After a tap it stays, behind the item that menu.js marks with "on". */
+@media (hover: hover) {
+  .sizes tbody tr:hover th::after, .prices li:hover::after, .panel p [data-flavor]:hover::after { opacity: 1; }
+}
+@media (hover: none) {
+  .sizes tbody .on th::after, .prices .on::after, .panel p .on::after { opacity: 1; }
+}
+
+/* ---------- Wide screens ---------- */
+
+@media (min-width: 760px) {
+  /* The large sticks slide up with the page, then stay */
+  .serve { position: sticky; top: calc(var(--H) * -1.3); margin-top: 0; }
+
+  .menu { --list: calc(var(--W) * .6); margin-top: calc(var(--H) * .55); }
+  .menu-end { height: 140px; }
+
+  .track { display: flex; align-items: center; gap: 16px; padding: 24px 0 22px; }
+  .cat h3 { flex: none; margin: -.07em auto -.07em -.03em; padding: 0; font-size: clamp(35px, 4.2 * var(--pw), 76px); font-stretch: 80%; transition: font-stretch var(--pace) var(--glide); }      /* "auto" puts the rest at the right end */
+  .cat[open] h3, summary:focus-visible h3 { font-stretch: 90%; }
+  .hint { display: none; }
+
+  /* The small V only closes: the large pair holds the picture */
+  .pair { --u: 1px; order: 1; flex: none; width: 30px; height: 26px; margin: 0; }
+  .pair .food, .paper { display: none; }
+  .pair i      { --x: 15px; --y: 26px; }
+  .pair .back  { --thick: .6;  --long: .24; }
+  .pair .front { --thick: .46; --long: .245; }
+  .cat[open] .back  { --x: 19px; --turn: 3deg; }
+  .cat[open] .front { --x: 11px; --turn: -3deg; }
+
+  .sizes td, .sizes th[scope="col"] { padding-left: clamp(16px, 2.4 * var(--pw), 40px); font-size: inherit; }
+  .sizes th[scope="col"] { font-size: 14px; }
+}
+
+@media (min-width: 760px) and (hover: hover) {
+  summary:hover h3 { font-stretch: 90%; }
+  .cat:not([open]) summary:hover .back  { --turn: 17deg; }
+  .cat:not([open]) summary:hover .front { --turn: -17deg; }
+}
+
+@media (min-width: 1240px) {
+  /* Now there is room beside every name for its few words */
+  .hint { display: block; flex: 0 1 auto; width: auto; height: auto; margin: 0; font-size: .94rem; text-align: right; visibility: visible; opacity: 1; }
+}
+@media (min-width: 1240px) and (max-width: 1699px) {
+  #bottled h3 { font-stretch: 78%; }      /* the longest name has no room to grow wider beside its words */
+}
+
+/* ---------- What sticks, in Safari: see the end of page.css ----------
+   A name has a box around it that sticks, so the name itself is never hidden. Screen readers would lose it. */
+
+.along .track { visibility: hidden; transform: translateZ(0); }
+.along :is(h3, .hint, .pair > *) { visibility: visible; }

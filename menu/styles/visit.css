@@ -1,0 +1,91 @@
+/* Where to find the cafe: the address and the map. */
+
+/* ---------- Address ---------- */
+
+.visit { display: grid; grid-template-columns: minmax(0, 1fr); position: relative; }
+.visit .big { margin-top: 40px; }
+.visit .big span { font-size: calc(var(--W) * .17); font-stretch: 69%; }
+.visit .v-street { white-space: normal; line-height: 1.115; }
+
+.facts { display: grid; gap: 22px; margin-top: 36px; }
+.facts p { max-width: 17em; line-height: 1.75; }
+
+/* ---------- Map ----------
+   To take it off, delete everything from "map: start" to "map: end" in index.html. */
+
+.map {
+  /* Size of one unit of the drawing (860 x 1040): as wide as the page, but smaller on a short, wide screen. It is never so
+     small that the names touch each other. */
+  --unit: max(min(100 * var(--pw) / 860, 110 * var(--sh) / 1040), .36px);
+  order: -1;                             /* first on phones */
+  position: relative;
+  clip-path: inset(0);                   /* not "overflow": with that, Safari only starts to draw the pin once it is in sight */
+  height: calc(var(--unit) * 1040);
+  margin: -14px calc((var(--W) - 100 * var(--pw)) / 2 - var(--right)) 0 calc((var(--W) - 100 * var(--pw)) / 2 - var(--left));   /* from edge to edge, up under the ramen packet */
+}
+.map svg { display: block; width: 100%; overflow: visible; }      /* the water runs on to the right edge */
+.map > svg { height: 100%; }
+@media (min-height: 1200px) { .map .sea { transition: fill var(--recolor); } }      /* only screens this tall show it while you tap in the menu */
+.map figcaption {
+  position: absolute;
+  top: calc(var(--unit) * 80);
+  left: calc(var(--unit) * 38);
+  width: 6.4em;                          /* clear of the pin */
+  font-size: clamp(13px, calc(var(--unit) * 36), 1em);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* The names of the neighbors. --x and --y say where in the drawing a name starts, and how far down its middle is. */
+.places { padding: 0; list-style: none; font-size: clamp(12px, calc(var(--unit) * 26), .88em); font-weight: 600; line-height: 1.2; }
+.places li {
+  position: absolute;
+  left: calc(var(--unit) * (var(--x) + 60));      /* 60 and -40: where the drawing of the map starts */
+  top: calc(var(--unit) * (var(--y) - 40));
+  max-width: calc(var(--unit) * 205);             /* on small phones, a long name takes one line more */
+  transform: translateY(-50%);
+}
+.places .before { transform: translate(-100%, -50%); text-align: right; }      /* a name to the left of its shop ends at --x */
+
+/* The chopsticks set the pin down on the cafe as you scroll. The pin is "sticky" inside .way, which goes from the cafe up
+   past the top of the page: it stops where you stop, and the browser moves it together with the page. That also keeps it on
+   the screen from the start, behind everything else and unseen until the map gets there. So it never has to load. */
+.way {
+  position: absolute;
+  left: calc(var(--unit) * (255 + 60));      /* 60 and -40: where the drawing of the map starts */
+  top: -9999px;
+  bottom: calc(var(--unit) * (1040 + 40 + 245 - 550));
+  width: calc(var(--unit) * 210);
+}
+.marker { position: sticky; top: calc(62 * var(--sh) - var(--unit) * 550); }      /* it lands at 62% of the screen's height */
+.marker svg { position: relative; }
+
+/* ---------- Wide screens: the map on the right, the address on the left ---------- */
+
+@media (min-width: 760px) {
+  .visit { display: block; min-height: calc(var(--W) * .5); padding-top: 110px; }
+  .visit .big { margin-top: 0; }
+  .visit .big span { font-size: calc(var(--W) * .0645); font-stretch: 86.2%; }
+  .visit .v-street { width: min-content; }
+  .facts { max-width: calc(var(--W) * .46); margin-top: 44px; }
+
+  .map {
+    --unit: max(var(--W) * .00047, .36px);   /* never so small that the words touch the pin */
+    position: absolute;
+    top: 0;
+    left: calc(50 * var(--pw));
+    right: 0;
+    margin: -14px calc(-1 * var(--right)) 0 0;
+  }
+}
+
+@media (min-width: 1100px) {
+  /* Now two columns have enough room. On a phone turned sideways, the links would end up on top of each other. */
+  .facts { grid-template-columns: repeat(2, auto); justify-content: start; gap: 24px clamp(24px, 3 * var(--pw), 48px); }
+}
+
+/* ---------- What sticks, in Safari: see the end of page.css ---------- */
+
+.marker { visibility: hidden; }
+.marker svg { visibility: visible; }
+.way { transform: translateZ(0); }
