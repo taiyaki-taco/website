@@ -1,13 +1,13 @@
 // The whole page: some things move once you reach them, the top bar shows where you are, and jumps arrive where they should.
 
 // ---------- In view ----------
-// The arrow at the 1 and the two chopsticks at the end of the page only move while you can see them.
+// The arrow at the 1, the rising heat and the two chopsticks at the end of the page only move while you can see them.
 
 const inView = new IntersectionObserver((entries) => {
   entries.forEach(({ target, isIntersecting }) => target.classList.toggle("in-view", isIntersecting));
 }, { rootMargin: "0px 0px -60px 0px" });      // not before they are clear of the lower edge
 
-document.querySelectorAll(".drawing, .laid").forEach((element) => inView.observe(element));
+document.querySelectorAll(".drawing, .cutaway, .laid").forEach((element) => inView.observe(element));
 
 // ---------- Top bar: a line under the section you are in ----------
 // That is the one you just tapped, or else the one at the middle of the screen. A large screen held upright needs the tap:
@@ -70,7 +70,7 @@ remember(document.getElementById(location.hash.slice(1)));
 // the phone was held that way, often at the very top. And it can move the page once more right after we have corrected it,
 // so we keep it in place for half a second.
 
-const PARTS = ".hero, .hero p, summary, .cat[open] .panel :is(tr, li, p), .cook :is(h2, li, .machine), .visit :is(h2, p, .map)";
+const PARTS = ".hero, .hero p, summary, .cat[open] .panel :is(tr, li, p), .cook :is(h2, h3, li, .machine, .cutaway), .visit :is(h2, p, .map)";
 let reading = null;      // of all these, the one that begins nearest to the top bar
 let hidden;              // how much of it is behind the top bar, as a share of its height
 let pageWidth = root.clientWidth;

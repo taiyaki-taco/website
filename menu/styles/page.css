@@ -143,10 +143,11 @@ html.fade { background: var(--ground); transition: background-color var(--recolo
 
 /* ---------- Wordmark ----------
    --H is the height of one letter. Every word has the same letter width (font-stretch), and the lines are set to the
-   right so that both chopsticks can stand in for the last I of Tori and Bashi. */
+   right so that both chopsticks can stand in for the last I of Tori and Bashi. The two numbers belong together: with a
+   smaller --H, the letters have to be wider, or the title no longer reaches from edge to edge. */
 
 .table {
-  --H: calc(var(--W) * .257);
+  --H: calc(var(--W) * .234);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -157,7 +158,7 @@ html.fade { background: var(--ground); transition: background-color var(--recolo
   gap: calc(var(--H) * .115);
   margin-left: -.04em;
   font: 900 var(--H)/1 var(--lettering);
-  font-stretch: 89.5%;
+  font-stretch: 101.75%;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--letters);
@@ -201,8 +202,8 @@ footer p + p { margin-top: 4px; opacity: .8; }
 @media (min-width: 760px) {
   :root { --bar: 68px; }
 
-  .table { --H: calc(var(--W) * .1465); }
-  .wordmark { font-stretch: 102.2%; }
+  .table { --H: calc(var(--W) * .1333); }
+  .wordmark { font-stretch: 113%; }
   .row { display: block; }
   .row:last-child { justify-self: end; }
   .w-tor { margin-right: 0; }
